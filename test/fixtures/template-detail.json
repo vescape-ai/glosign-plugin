@@ -1,0 +1,37 @@
+{
+  "id": "synthetic-template-0001",
+  "title": "합성 표준근로계약 서식",
+  "state": "complete",
+  "receiver_count": 2,
+  "updated_at": "2026-02-01T00:00:00Z",
+  "previewUrl": "https://preview.example.test/template?token=preview-token",
+  "receiver": [
+    {
+      "signOrderNumber": 1,
+      "role": "근로자",
+      "name": "역할-근로자"
+    },
+    {
+      "signOrderNumber": 2,
+      "role": "사용자",
+      "name": "역할-사용자"
+    }
+  ],
+  "coord": [
+    {
+      "id": "sign_0_0",
+      "type": "sign",
+      "label": "근로자 서명"
+    },
+    {
+      "id": "stamp_0_1",
+      "type": "stamp",
+      "label": "사용자 도장"
+    },
+    {
+      "id": "text_0_2",
+      "type": "text",
+      "label": "계약일"
+    }
+  ]
+}

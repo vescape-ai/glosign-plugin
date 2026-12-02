@@ -1,0 +1,38 @@
+{
+  "contractList": [
+    {
+      "contractId": "synthetic-contract-0001",
+      "title": "합성 근로계약",
+      "contract_status": "complete",
+      "contract_type": "remote",
+      "updated_at": "2026-01-03T00:00:00Z",
+      "receiverList": [
+        {
+          "name": "김합성",
+          "email": "signer@example.com"
+        }
+      ],
+      "signUrl": "https://sign.example.test/one"
+    },
+    {
+      "contractId": "synthetic-contract-0002",
+      "title": "합성 용역계약",
+      "contract_status": "contracting",
+      "contract_type": "remote",
+      "updated_at": "2026-01-04T00:00:00Z",
+      "receiverList": [
+        {
+          "name": "이합성",
+          "email": "vendor@example.com"
+        }
+      ]
+    },
+    {
+      "contractId": "synthetic-contract-0003",
+      "title": "다른 문서",
+      "contract_status": "complete",
+      "contract_type": "link",
+      "updated_at": "2026-01-05T00:00:00Z"
+    }
+  ]
+}
