@@ -3204,28 +3204,28 @@ var require_utils = __commonJS({
         if (left.length === 1 && left[0] === "") left.length = 0;
         if (right.length === 1 && right[0] === "") right.length = 0;
       }
-      const parts = left.concat(right);
+      const parts2 = left.concat(right);
       let hextetCount = 0;
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
+      for (let i = 0; i < parts2.length; i++) {
+        const part = parts2[i];
         if (part === "") return void 0;
         if (part.indexOf(".") !== -1) {
-          if (i !== parts.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
+          if (i !== parts2.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
           hextetCount += 2;
           continue;
         }
         if (!isHextet(part)) return void 0;
-        parts[i] = parseInt(part, 16).toString(16);
+        parts2[i] = parseInt(part, 16).toString(16);
         hextetCount++;
       }
       if (compression === -1) {
         if (hextetCount !== 8) return void 0;
-        return compressIPv6ZeroRun(parts);
+        return compressIPv6ZeroRun(parts2);
       }
       if (hextetCount >= 8) return void 0;
-      const expanded = parts.slice(0, left.length);
+      const expanded = parts2.slice(0, left.length);
       for (let i = hextetCount; i < 8; i++) expanded.push("0");
-      for (let i = left.length; i < parts.length; i++) expanded.push(parts[i]);
+      for (let i = left.length; i < parts2.length; i++) expanded.push(parts2[i]);
       return compressIPv6ZeroRun(expanded);
     }
     function normalizeIPv6(host) {
@@ -9106,7 +9106,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     if (!catchall) {
       return proms.length ? Promise.all(proms).then(() => payload) : payload;
     }
-    const unrecognized = [];
+    const unrecognized2 = [];
     const keySet = value.keySet;
     const _catchall = catchall._zod;
     const t = _catchall.def.type;
@@ -9114,7 +9114,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       if (keySet.has(key))
         continue;
       if (t === "never") {
-        unrecognized.push(key);
+        unrecognized2.push(key);
         continue;
       }
       const r = _catchall.run({ value: input[key], issues: [] }, ctx);
@@ -9124,10 +9124,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
         handleObjectResult(r, payload, key);
       }
     }
-    if (unrecognized.length) {
+    if (unrecognized2.length) {
       payload.issues.push({
         code: "unrecognized_keys",
-        keys: unrecognized,
+        keys: unrecognized2,
         input,
         inst
       });
@@ -9369,19 +9369,19 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
           }
         }
       }
-      let unrecognized;
+      let unrecognized2;
       for (const key in input) {
         if (!values.has(key)) {
-          unrecognized = unrecognized ?? [];
-          unrecognized.push(key);
+          unrecognized2 = unrecognized2 ?? [];
+          unrecognized2.push(key);
         }
       }
-      if (unrecognized && unrecognized.length > 0) {
+      if (unrecognized2 && unrecognized2.length > 0) {
         payload.issues.push({
           code: "unrecognized_keys",
           input,
           inst,
-          keys: unrecognized
+          keys: unrecognized2
         });
       }
     } else {
@@ -21812,15 +21812,6 @@ function optionalText(value, label, options) {
   }
   return requireText(value, label, options);
 }
-function requireYmd(value, label) {
-  return requireText(value, label, { max: 8, pattern: /^\d{8}$/ });
-}
-function optionalYmd(value, label) {
-  if (value === void 0 || value === null || value === "") {
-    return void 0;
-  }
-  return requireYmd(value, label);
-}
 var ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 function requireId(value, label) {
   return requireText(value, label, { max: 128, pattern: ID_PATTERN });
@@ -21849,8 +21840,8 @@ function extractList(response, kind) {
   }
   return null;
 }
-function haystack(parts) {
-  return parts.filter((part) => part !== void 0 && part !== null && part !== "").join(" ").toLowerCase();
+function haystack(parts2) {
+  return parts2.filter((part) => part !== void 0 && part !== null && part !== "").join(" ").toLowerCase();
 }
 function matchesKeyword(item, keyword, kind) {
   if (!keyword) {
@@ -21861,6 +21852,7 @@ function matchesKeyword(item, keyword, kind) {
     const receivers = Array.isArray(item?.receiverList) ? item.receiverList : Array.isArray(item?.receiver) ? item.receiver : [];
     const receiverText = receivers.map((receiver) => [receiver?.name, receiver?.email, receiver?.user_name, receiver?.user_email].filter(Boolean).join(" ")).join(" ");
     return haystack([
+      item?.contract_id,
       item?.contractId,
       item?.id,
       item?.title,
@@ -21988,6 +21980,55 @@ function paginate(items, page, pageSize) {
   };
 }
 
+// mcp/src/range.mjs
+var KST_OFFSET_MS = 9 * 60 * 60 * 1e3;
+function pad(value, width) {
+  return String(value).padStart(width, "0");
+}
+function compact({ year, month, day }) {
+  return `${pad(year, 4)}${pad(month, 2)}${pad(day, 2)}`;
+}
+function parts(ymd) {
+  return { year: Number(ymd.slice(0, 4)), month: Number(ymd.slice(4, 6)), day: Number(ymd.slice(6, 8)) };
+}
+function isRealDate(ymd) {
+  const { year, month, day } = parts(ymd);
+  const date3 = new Date(Date.UTC(year, month - 1, day));
+  return date3.getUTCFullYear() === year && date3.getUTCMonth() === month - 1 && date3.getUTCDate() === day;
+}
+function todaySeoul(now = /* @__PURE__ */ new Date()) {
+  const kst = new Date(now.getTime() + KST_OFFSET_MS);
+  return compact({ year: kst.getUTCFullYear(), month: kst.getUTCMonth() + 1, day: kst.getUTCDate() });
+}
+function yearBefore(ymd) {
+  const { year, month, day } = parts(ymd);
+  const lastDay = new Date(Date.UTC(year - 1, month, 0)).getUTCDate();
+  return compact({ year: year - 1, month, day: Math.min(day, lastDay) });
+}
+function normalizeYmd(value, label) {
+  if (typeof value !== "string") {
+    throw new InputError(`${label}\uC740 YYYYMMDD \uB610\uB294 YYYY-MM-DD \uBB38\uC790\uC5F4\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.`);
+  }
+  const text = value.trim();
+  const match = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(text);
+  if (!match || text.includes("-") && !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    throw new InputError(`${label}\uC740 YYYYMMDD \uB610\uB294 YYYY-MM-DD \uD615\uC2DD\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.`);
+  }
+  const ymd = `${match[1]}${match[2]}${match[3]}`;
+  if (!isRealDate(ymd)) {
+    throw new InputError(`${label}\uC774 \uB2EC\uB825\uC5D0 \uC5C6\uB294 \uB0A0\uC9DC\uC785\uB2C8\uB2E4.`);
+  }
+  return ymd;
+}
+function resolveRange(dateFrom, dateTo, now = /* @__PURE__ */ new Date()) {
+  const to = dateTo === void 0 || dateTo === null || dateTo === "" ? todaySeoul(now) : normalizeYmd(dateTo, "dateTo");
+  const from = dateFrom === void 0 || dateFrom === null || dateFrom === "" ? yearBefore(to) : normalizeYmd(dateFrom, "dateFrom");
+  if (from > to) {
+    throw new InputError("dateFrom\uC774 dateTo\uBCF4\uB2E4 \uB2A6\uC2B5\uB2C8\uB2E4.");
+  }
+  return { from, to, defaulted: { from: dateFrom === void 0 || dateFrom === null || dateFrom === "", to: dateTo === void 0 || dateTo === null || dateTo === "" } };
+}
+
 // mcp/src/sanitize.mjs
 import { Buffer as Buffer3 } from "node:buffer";
 var REDACTED = "[redacted]";
@@ -22001,17 +22042,17 @@ function isBinaryString(value) {
   if (value.startsWith("data:") && /;base64,/i.test(value.slice(0, 80))) {
     return true;
   }
-  const compact = value.replace(/\s+/g, "");
-  if (compact.startsWith("JVBERi0")) {
+  const compact2 = value.replace(/\s+/g, "");
+  if (compact2.startsWith("JVBERi0")) {
     return true;
   }
   if (value.length < BINARY_STRING) {
     return false;
   }
-  if (compact.length < BINARY_STRING || compact.length % 4 !== 0) {
+  if (compact2.length < BINARY_STRING || compact2.length % 4 !== 0) {
     return false;
   }
-  return /^[A-Za-z0-9+/]+=*$/.test(compact);
+  return /^[A-Za-z0-9+/]+=*$/.test(compact2);
 }
 function sanitizeText(value, apiKey) {
   if (typeof value !== "string") {
@@ -22186,15 +22227,30 @@ var readAnnotations = {
   idempotentHint: true,
   openWorldHint: true
 };
-var listShape = {
-  dateFrom: external_exports.string().optional().describe("\uC870\uD68C \uC2DC\uC791\uC77C YYYYMMDD. SDK CLI\uC640 \uAC19\uC774 from, start_date\uB85C \uC804\uB2EC\uD569\uB2C8\uB2E4."),
-  dateTo: external_exports.string().optional().describe("\uC870\uD68C \uC885\uB8CC\uC77C YYYYMMDD. SDK CLI\uC640 \uAC19\uC774 to, end_date\uB85C \uC804\uB2EC\uD569\uB2C8\uB2E4."),
-  status: external_exports.string().optional().describe("\uC751\uB2F5\uC758 contract_status, status, state\uC640 \uC815\uD655\uD788 \uC77C\uCE58\uD558\uB294 \uAC12. \uC11C\uBC84 \uCFFC\uB9AC\uAC00 \uC544\uB2C8\uB77C \uC774\uBC88 \uBAA9\uB85D\uC5D0\uC11C \uAC70\uB985\uB2C8\uB2E4."),
-  keyword: external_exports.string().optional().describe("\uC81C\uBAA9, \uC2DD\uBCC4\uC790, \uC0C1\uD0DC, \uC218\uC2E0\uC790 \uBB38\uC790\uC5F4\uC5D0 \uB300\uD55C \uBD80\uBD84 \uC77C\uCE58. SDK CLI\uC640 \uAC19\uC774 \uC774\uBC88 \uBAA9\uB85D\uC5D0\uC11C \uAC70\uB985\uB2C8\uB2E4."),
+var dateShape = {
+  dateFrom: external_exports.string().optional().describe("\uC870\uD68C \uC2DC\uC791\uC77C YYYYMMDD \uB610\uB294 YYYY-MM-DD. \uC0DD\uB7B5\uD558\uBA74 \uC885\uB8CC\uC77C \uAE30\uC900 1\uB144 \uC804. API\uB294 \uC2DC\uC791\uC77C\uACFC \uC885\uB8CC\uC77C\uC774 \uB458 \uB2E4 \uD544\uC694\uD574 \uD56D\uC0C1 \uCC44\uC6CC\uC11C \uBCF4\uB0C5\uB2C8\uB2E4."),
+  dateTo: external_exports.string().optional().describe("\uC870\uD68C \uC885\uB8CC\uC77C YYYYMMDD \uB610\uB294 YYYY-MM-DD. \uC0DD\uB7B5\uD558\uBA74 \uC624\uB298(\uC11C\uC6B8).")
+};
+var filterShape = {
+  status: external_exports.string().optional().describe("\uC751\uB2F5\uC758 contract_status, status, state\uC640 \uC815\uD655\uD788 \uC77C\uCE58\uD558\uB294 \uAC12. \uACC4\uC57D \uBAA9\uB85D\uC740 \uC11C\uBC84\uC5D0\uB3C4 state\uB85C \uC804\uB2EC\uD569\uB2C8\uB2E4."),
+  keyword: external_exports.string().optional().describe("\uC81C\uBAA9, \uC2DD\uBCC4\uC790, \uC0C1\uD0DC, \uC218\uC2E0\uC790 \uBB38\uC790\uC5F4\uC5D0 \uB300\uD55C \uBD80\uBD84 \uC77C\uCE58. \uC11C\uBC84\uC5D0\uB294 \uAC80\uC0C9 \uD30C\uB77C\uBBF8\uD130\uAC00 \uC5C6\uC5B4 \uC774\uBC88 \uBAA9\uB85D\uC5D0\uC11C \uAC70\uB985\uB2C8\uB2E4."),
   page: external_exports.number().int().optional().describe("1\uBD80\uD130 \uC2DC\uC791\uD558\uB294 \uD398\uC774\uC9C0. \uAE30\uBCF8\uAC12 1."),
   pageSize: external_exports.number().int().optional().describe("\uD398\uC774\uC9C0 \uD06C\uAE30. \uAE30\uBCF8\uAC12 20, \uCD5C\uB300 50.")
 };
-var LIST_NOTE = "status, keyword, page\uB294 @glosign/sdk\uAC00 \uC11C\uBC84 \uD398\uC774\uC9C0 \uD30C\uB77C\uBBF8\uD130\uB97C \uC81C\uACF5\uD558\uC9C0 \uC54A\uC544 \uC774\uBC88 \uC751\uB2F5 \uBAA9\uB85D\uC5D0 \uC801\uC6A9\uD588\uC2B5\uB2C8\uB2E4. \uB0A0\uC9DC\uB294 SDK CLI\uC640 \uAC19\uC774 from, to, start_date, end_date\uB85C \uC804\uB2EC\uD588\uC2B5\uB2C8\uB2E4.";
+var memberShape = {
+  clientId: external_exports.string().optional().describe("\uAD6C\uC131\uC6D0 ID(list_members\uC758 clientId). \uC0DD\uB7B5\uD558\uBA74 \uC774 API \uD0A4 \uACC4\uC815 \uBCF8\uC778 \uAC83\uB9CC \uBD05\uB2C8\uB2E4. \uB2E4\uB978 \uAD6C\uC131\uC6D0 \uAC83\uC740 \uADF8 \uACC4\uC815 \uAD8C\uD55C\uC774 \uC788\uC744 \uB54C\uB9CC \uBCF4\uC785\uB2C8\uB2E4."),
+  allMembers: external_exports.boolean().optional().describe("true\uBA74 list_members\uC758 \uBAA8\uB4E0 \uAD6C\uC131\uC6D0\uC744 \uD558\uB098\uC529 \uC870\uD68C\uD574 \uD569\uCE69\uB2C8\uB2E4. clientId\uC640 \uD568\uAED8 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.")
+};
+var listShape = { ...dateShape, ...memberShape, ...filterShape };
+var companyListShape = {
+  ...dateShape,
+  companyCode: external_exports.string().optional().describe("\uAE30\uC5C5 \uCF54\uB4DC. \uC0DD\uB7B5\uD558\uBA74 get_account\uC758 company_code\uB97C \uC501\uB2C8\uB2E4."),
+  state: external_exports.string().optional().describe("\uC11C\uBC84 \uC11C\uC2DD \uC0C1\uD0DC: step0 \uBBF8\uC644\uC131, step1 \uC644\uC131, step2 \uC0AD\uC81C, step3 \uBBF8\uB9AC\uC11C\uBA85."),
+  folderName: external_exports.string().optional().describe("\uC11C\uC2DD \uD3F4\uB354 \uC774\uB984."),
+  ...filterShape
+};
+var MAX_MEMBERS = 50;
+var LIST_NOTE = "\uB0A0\uC9DC\uB294 from/to(YYYYMMDD)\uB85C \uC804\uB2EC\uD588\uACE0 \uC0DD\uB7B5\uD558\uBA74 \uCD5C\uADFC 1\uB144\uC785\uB2C8\uB2E4. keyword, page\uB294 \uC11C\uBC84\uC5D0 \uD574\uB2F9 \uD30C\uB77C\uBBF8\uD130\uAC00 \uC5C6\uC5B4 \uC774\uBC88 \uC751\uB2F5 \uBAA9\uB85D\uC5D0 \uC801\uC6A9\uD588\uC2B5\uB2C8\uB2E4.";
 function previewShape(response) {
   if (!response || typeof response !== "object") {
     return response ?? null;
@@ -22243,50 +22299,197 @@ function isWaitingForSigner(error2) {
   const message = `${error2?.body || ""} ${error2?.message || ""}`;
   return /not complete|contract not complete/i.test(message);
 }
+function apiStatus(error2) {
+  return error2 && typeof error2 === "object" && "status" in error2 ? error2.status : void 0;
+}
+function apiText(error2) {
+  return `${error2?.body || ""} ${error2 instanceof Error ? error2.message : ""}`;
+}
+function isEmptyNotFound(error2) {
+  return apiStatus(error2) === 404 && /not found/i.test(apiText(error2));
+}
+function isUserNotFound(error2) {
+  return apiStatus(error2) === 400 && /user not found/i.test(apiText(error2));
+}
+function isCompanyNotFound(error2) {
+  return apiStatus(error2) === 400 && /company not found/i.test(apiText(error2));
+}
+async function fetchList(call) {
+  try {
+    return { response: await call(), empty: false };
+  } catch (error2) {
+    if (isEmptyNotFound(error2)) {
+      return { response: null, empty: true };
+    }
+    throw error2;
+  }
+}
+function itemTime(item) {
+  return String(item?.updated_at || item?.created_at || "");
+}
+function itemId(item) {
+  return item?.contract_id ?? item?.contractId ?? item?.id ?? item?.templateId;
+}
+async function fetchMembers(ctx) {
+  const { response, empty } = await fetchList(() => ctx.client.request({ routePath: "/company/person" }));
+  if (empty) {
+    return [];
+  }
+  const list = Array.isArray(response) ? response : Array.isArray(response?.personList) ? response.personList : [];
+  return list.map((person) => ({
+    clientId: person?.clientid ?? person?.clientId ?? person?.id ?? null,
+    name: person?.name ?? null,
+    email: person?.email ?? null
+  })).filter((member) => member.clientId);
+}
 async function listKind(kind, args, ctx) {
-  const dateFrom = optionalYmd(args?.dateFrom, "dateFrom");
-  const dateTo = optionalYmd(args?.dateTo, "dateTo");
+  const range = resolveRange(args?.dateFrom, args?.dateTo, ctx.now ? ctx.now() : /* @__PURE__ */ new Date());
   const status = optionalText(args?.status, "status", { max: 40 });
   const keyword = optionalText(args?.keyword, "keyword", { max: 200 });
   const page = parsePage(args?.page);
   const pageSize = parsePageSize(args?.pageSize);
-  const query = {
-    from: dateFrom,
-    to: dateTo,
-    start_date: dateFrom,
-    end_date: dateTo
-  };
-  const response = kind === "contracts" ? await ctx.client.listContracts(query) : kind === "company-templates" ? await ctx.client.listCompanyTemplates(query) : await ctx.client.listTemplates(query);
-  const extracted = extractList(response, kind);
-  if (extracted === null) {
-    return {
-      kind,
-      unrecognizedShape: true,
-      responseKeys: response && typeof response === "object" ? Object.keys(response) : [],
-      shape: previewShape(response),
-      note: LIST_NOTE,
-      items: []
+  const clientId = kind === "company-templates" ? void 0 : optionalId(args?.clientId, "clientId");
+  const allMembers = kind === "company-templates" ? false : args?.allMembers === true;
+  if (clientId && allMembers) {
+    throw new InputError("clientId\uC640 allMembers\uB294 \uD568\uAED8 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  }
+  const base = { from: range.from, to: range.to };
+  const notes = [];
+  let extracted;
+  let membersQueried;
+  let companyCode;
+  let empty = false;
+  if (kind === "company-templates") {
+    companyCode = optionalId(args?.companyCode, "companyCode");
+    if (!companyCode) {
+      const user = await ctx.client.getUser();
+      companyCode = user?.company_code || user?.companyCode;
+      if (!companyCode) {
+        throw new InputError("get_account\uC5D0 company_code\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. companyCode\uB97C \uC9C1\uC811 \uB123\uC73C\uC138\uC694.");
+      }
+    }
+    const query = {
+      ...base,
+      companycode: companyCode,
+      state: optionalText(args?.state, "state", { max: 20 }),
+      foldername: optionalText(args?.folderName, "folderName", { max: 100 })
     };
+    let result;
+    try {
+      result = await fetchList(() => ctx.client.listCompanyTemplates(query));
+    } catch (error2) {
+      if (!isCompanyNotFound(error2)) {
+        throw error2;
+      }
+      result = { response: null, empty: true };
+      notes.push("\uAE00\uB85C\uC2F8\uC778\uC774 \uC774 \uAE30\uC5C5 \uCF54\uB4DC\uB97C \uB4F1\uB85D\uB41C \uAE30\uC5C5\uC73C\uB85C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(company not found). get_company\uAC00 \uBE48 \uBC30\uC5F4\uC774\uBA74 \uC774 \uACC4\uC815\uC5D0\uB294 \uC870\uD68C\uD560 \uAE30\uC5C5 \uC11C\uC2DD\uC774 \uC5C6\uB294 \uC0C1\uD0DC\uC785\uB2C8\uB2E4.");
+    }
+    empty = result.empty;
+    extracted = empty ? [] : extractList(result.response, kind);
+    if (extracted === null) {
+      return unrecognized(kind, result.response);
+    }
+  } else {
+    let skippedMembers = 0;
+    const one = async (memberId, { skipUnknownUser = false } = {}) => {
+      const query = { ...base };
+      if (memberId) {
+        query.clientid = memberId;
+      }
+      if (kind === "contracts") {
+        query.state = status;
+      }
+      let result;
+      try {
+        result = await fetchList(() => kind === "contracts" ? ctx.client.listContracts(query) : ctx.client.listTemplates(query));
+      } catch (error2) {
+        if (skipUnknownUser && isUserNotFound(error2)) {
+          skippedMembers += 1;
+          return { list: [], empty: true };
+        }
+        throw error2;
+      }
+      return result.empty ? { list: [], empty: true } : { list: extractList(result.response, kind), empty: false, raw: result.response };
+    };
+    if (allMembers) {
+      const members = (await fetchMembers(ctx)).slice(0, MAX_MEMBERS);
+      membersQueried = members.length;
+      const seen = /* @__PURE__ */ new Set();
+      extracted = [];
+      for (const member of members) {
+        const result = await one(member.clientId, { skipUnknownUser: true });
+        if (result.list === null) {
+          return unrecognized(kind, result.raw);
+        }
+        for (const item of result.list) {
+          const id = itemId(item);
+          if (id !== void 0 && seen.has(id)) {
+            continue;
+          }
+          seen.add(id);
+          extracted.push(item);
+        }
+      }
+      extracted.sort((left, right) => itemTime(right).localeCompare(itemTime(left)));
+      empty = extracted.length === 0;
+      if (skippedMembers > 0) {
+        notes.push(`\uAE00\uB85C\uC2F8\uC778\uC774 \uAD6C\uC131\uC6D0 ${skippedMembers}\uBA85\uC758 clientid\uB97C \uBC1B\uC9C0 \uC54A\uC544(user not found) \uADF8 \uAD6C\uC131\uC6D0\uC740 \uAC74\uB108\uB6F0\uC5C8\uC2B5\uB2C8\uB2E4.`);
+      }
+    } else {
+      let memberId = clientId;
+      if (!memberId && kind === "contracts") {
+        const user = await ctx.client.getUser();
+        memberId = user?.id || void 0;
+      }
+      const result = await one(memberId);
+      if (result.list === null) {
+        return unrecognized(kind, result.raw);
+      }
+      extracted = result.list;
+      empty = result.empty || extracted.length === 0;
+      if (empty && !clientId) {
+        notes.push("\uC774 API \uD0A4 \uACC4\uC815 \uBCF8\uC778 \uAC83\uC740 \uC5C6\uC2B5\uB2C8\uB2E4. \uB2E4\uB978 \uAD6C\uC131\uC6D0 \uAC83\uC740 list_members\uB85C clientId\uB97C \uCC3E\uC544 \uB123\uAC70\uB098 allMembers:true\uB85C \uC870\uD68C\uD558\uC138\uC694(\uADF8 \uACC4\uC815\uC5D0 \uAD8C\uD55C\uC774 \uC788\uC744 \uB54C\uB9CC \uBCF4\uC785\uB2C8\uB2E4).");
+      }
+    }
   }
   const filtered = extracted.filter((item) => matchesStatus(item, status) && matchesKeyword(item, keyword, kind));
   const pageResult = paginate(filtered, page, pageSize);
   return {
     kind,
     filters: {
-      dateFrom: dateFrom ?? null,
-      dateTo: dateTo ?? null,
+      dateFrom: range.from,
+      dateTo: range.to,
+      dateDefaulted: range.defaulted,
       status: status ?? null,
-      keyword: keyword ?? null
+      keyword: keyword ?? null,
+      clientId: clientId ?? null,
+      allMembers,
+      ...companyCode ? { companyCodeFromAccount: !args?.companyCode } : {}
     },
+    ...membersQueried !== void 0 ? { membersQueried } : {},
     paging: {
       page: pageResult.page,
       pageSize: pageResult.pageSize,
       total: pageResult.total,
       hasNext: pageResult.hasNext
     },
-    note: LIST_NOTE,
+    note: [LIST_NOTE, ...notes].join(" "),
     items: pageResult.items
   };
+}
+function unrecognized(kind, response) {
+  return {
+    kind,
+    unrecognizedShape: true,
+    responseKeys: response && typeof response === "object" ? Object.keys(response) : [],
+    shape: previewShape(response),
+    note: LIST_NOTE,
+    items: []
+  };
+}
+async function listMembers(_args, ctx) {
+  const members = await fetchMembers(ctx);
+  return { total: members.length, members };
 }
 async function getAccount(_args, ctx) {
   return { account: await ctx.client.getUser() };
@@ -22314,6 +22517,9 @@ async function getContractSignInfo(args, ctx) {
           detail: "contract not complete"
         }
       };
+    }
+    if (apiStatus(error2) === 400 && /contract not found/i.test(apiText(error2))) {
+      throw new InputError(`${formatApiError(error2, ctx.apiKey)} \uAE00\uB85C\uC2F8\uC778\uC774 \uC774 \uACC4\uC57D\uC758 \uC11C\uBA85 \uC815\uBCF4\uB97C \uB0B4\uC8FC\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC11C\uBA85\uC790\uBCC4 \uC0C1\uD0DC\uB294 get_contract\uC758 receiver[].status, signComplete\uB85C \uD655\uC778\uD558\uC138\uC694.`);
     }
     throw error2;
   }
@@ -22375,8 +22581,15 @@ var TOOLS = [
     handler: getCompany
   },
   {
+    name: "list_members",
+    description: "\uAC19\uC740 \uD68C\uC0AC \uAD6C\uC131\uC6D0\uC758 clientId, \uC774\uB984, \uC774\uBA54\uC77C\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. \uC77D\uAE30 \uC804\uC6A9 GET /company/person(SDK request()\uB85C \uC774 \uACBD\uB85C \uD558\uB098\uB9CC \uD638\uCD9C). list_contracts\uC758 clientId\uC5D0 \uC4F0\uB294 \uAC12\uC744 \uCC3E\uC744 \uB54C \uC501\uB2C8\uB2E4.",
+    inputShape: {},
+    annotations: readAnnotations,
+    handler: listMembers
+  },
+  {
     name: "list_contracts",
-    description: "\uACC4\uC57D\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. SDK listContracts(), GET /contract/list. \uB0A0\uC9DC\uB294 from/to\uC640 start_date/end_date\uB85C \uC804\uB2EC\uD558\uACE0, status\xB7keyword\xB7page\uB294 \uC774\uBC88 \uC751\uB2F5\uC5D0\uC11C \uC801\uC6A9\uD569\uB2C8\uB2E4. \uC11C\uBA85 URL\uACFC \uD30C\uC77C \uBC14\uC774\uD2B8\uB294 \uC81C\uAC70\uD569\uB2C8\uB2E4.",
+    description: "\uACC4\uC57D \uBAA9\uB85D\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. SDK listContracts(), GET /contract/list?from&to[&state&clientid]. \uB0A0\uC9DC\uB97C \uC0DD\uB7B5\uD558\uBA74 \uCD5C\uADFC 1\uB144(\uC11C\uC6B8 \uAE30\uC900)\uC785\uB2C8\uB2E4. \uAE30\uBCF8\uC740 \uC774 API \uD0A4 \uACC4\uC815 \uBCF8\uC778 \uACC4\uC57D(get_account\uC758 id\uB97C clientid\uB85C \uC804\uB2EC)\uC774\uACE0, \uB2E4\uB978 \uAD6C\uC131\uC6D0 \uAC83\uC740 clientId \uB610\uB294 allMembers\uB85C \uBD05\uB2C8\uB2E4. \uACB0\uACFC\uAC00 \uC5C6\uC73C\uBA74 \uBE48 \uBAA9\uB85D\uC785\uB2C8\uB2E4. \uC11C\uBA85 URL\uACFC \uD30C\uC77C \uBC14\uC774\uD2B8\uB294 \uC81C\uAC70\uD569\uB2C8\uB2E4.",
     inputShape: listShape,
     annotations: readAnnotations,
     handler: listContracts
@@ -22392,7 +22605,7 @@ var TOOLS = [
   },
   {
     name: "get_contract_sign_info",
-    description: "\uC11C\uBA85\uC790 \uC644\uB8CC \uC0C1\uD0DC\uB97C \uC870\uD68C\uD569\uB2C8\uB2E4. SDK getContractSignInfo(), GET /contract/sign/info. \uC544\uC9C1 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC73C\uBA74 waiting_for_signer\uB85C \uBC18\uD658\uD569\uB2C8\uB2E4. \uC774\uAC83\uC740 \uAC10\uC0AC \uCD94\uC801 \uC804\uCCB4\uAC00 \uC544\uB2D9\uB2C8\uB2E4.",
+    description: "\uC11C\uBA85\uC790 \uC644\uB8CC \uC0C1\uD0DC\uB97C \uC870\uD68C\uD569\uB2C8\uB2E4. \uAE00\uB85C\uC2F8\uC778\uC774 contract not found\uB97C \uB3CC\uB824\uC8FC\uBA74 get_contract\uC758 receiver \uC0C1\uD0DC\uB97C \uC4F0\uB77C\uACE0 \uC548\uB0B4\uD569\uB2C8\uB2E4. SDK getContractSignInfo(), GET /contract/sign/info. \uC544\uC9C1 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC73C\uBA74 waiting_for_signer\uB85C \uBC18\uD658\uD569\uB2C8\uB2E4. \uC774\uAC83\uC740 \uAC10\uC0AC \uCD94\uC801 \uC804\uCCB4\uAC00 \uC544\uB2D9\uB2C8\uB2E4.",
     inputShape: {
       contractId: external_exports.string().describe("\uAE00\uB85C\uC2F8\uC778 \uACC4\uC57D ID")
     },
@@ -22401,15 +22614,15 @@ var TOOLS = [
   },
   {
     name: "list_templates",
-    description: "\uC11C\uC2DD \uBAA9\uB85D\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. SDK listTemplates(), GET /template/list. \uB0A0\uC9DC\uB294 from/to\uC640 start_date/end_date\uB85C \uC804\uB2EC\uD558\uACE0, status\xB7keyword\xB7page\uB294 \uC774\uBC88 \uC751\uB2F5\uC5D0\uC11C \uC801\uC6A9\uD569\uB2C8\uB2E4.",
+    description: "\uB0B4 \uC11C\uC2DD \uBAA9\uB85D\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. SDK listTemplates(), GET /template/list?from&to. \uB0A0\uC9DC\uB97C \uC0DD\uB7B5\uD558\uBA74 \uCD5C\uADFC 1\uB144(\uC11C\uC6B8 \uAE30\uC900)\uC785\uB2C8\uB2E4. \uC11C\uC2DD\uC774 \uC5C6\uC73C\uBA74 \uBE48 \uBAA9\uB85D\uC785\uB2C8\uB2E4.",
     inputShape: listShape,
     annotations: readAnnotations,
     handler: listTemplates
   },
   {
     name: "list_company_templates",
-    description: "\uD68C\uC0AC \uC11C\uC2DD \uBAA9\uB85D\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. SDK listCompanyTemplates(), GET /template/list/company. \uBCF4\uC774\uB294 \uBC94\uC704\uB294 \uC774 API \uD0A4 \uACC4\uC815\uC758 \uAE00\uB85C\uC2F8\uC778 \uAD8C\uD55C\uC744 \uB530\uB985\uB2C8\uB2E4.",
-    inputShape: listShape,
+    description: "\uD68C\uC0AC \uC11C\uC2DD \uBAA9\uB85D\uC744 \uC870\uD68C\uD569\uB2C8\uB2E4. SDK listCompanyTemplates(), GET /template/list/company?from&to&companycode. \uAE30\uC5C5 \uCF54\uB4DC\uB97C \uC0DD\uB7B5\uD558\uBA74 get_account\uC758 company_code\uB97C \uC501\uB2C8\uB2E4. \uB0A0\uC9DC\uB97C \uC0DD\uB7B5\uD558\uBA74 \uCD5C\uADFC 1\uB144\uC785\uB2C8\uB2E4. \uBCF4\uC774\uB294 \uBC94\uC704\uB294 \uC774 API \uD0A4 \uACC4\uC815\uC758 \uAE00\uB85C\uC2F8\uC778 \uAD8C\uD55C\uC744 \uB530\uB985\uB2C8\uB2E4.",
+    inputShape: companyListShape,
     annotations: readAnnotations,
     handler: listCompanyTemplates
   },
@@ -22464,7 +22677,7 @@ async function handleTool(name, args, deps) {
     return errorResult(sanitizeText(message, key.value));
   }
   try {
-    const data = await tool.handler(args ?? {}, { client, apiKey: key.value });
+    const data = await tool.handler(args ?? {}, { client, apiKey: key.value, now: deps?.now });
     return okResult(data, key.value);
   } catch (error2) {
     if (error2 instanceof InputError) {
@@ -22478,7 +22691,7 @@ async function handleTool(name, args, deps) {
 function createMcpServer(deps) {
   const server = new McpServer({
     name: "glosign",
-    version: "0.1.0"
+    version: "0.1.1"
   });
   for (const tool of TOOLS) {
     server.registerTool(tool.name, {

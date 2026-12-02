@@ -37,6 +37,7 @@ export function matchesKeyword(item, keyword, kind) {
       .map((receiver) => [receiver?.name, receiver?.email, receiver?.user_name, receiver?.user_email].filter(Boolean).join(" "))
       .join(" ");
     return haystack([
+      item?.contract_id,
       item?.contractId,
       item?.id,
       item?.title,

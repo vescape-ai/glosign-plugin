@@ -1,7 +1,7 @@
 {
   "contractList": [
     {
-      "contractId": "synthetic-contract-0001",
+      "contract_id": "synthetic-contract-0001",
       "title": "합성 근로계약",
       "contract_status": "complete",
       "contract_type": "remote",
@@ -15,7 +15,7 @@
       "signUrl": "https://sign.example.test/one"
     },
     {
-      "contractId": "synthetic-contract-0002",
+      "contract_id": "synthetic-contract-0002",
       "title": "합성 용역계약",
       "contract_status": "contracting",
       "contract_type": "remote",
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "contractId": "synthetic-contract-0003",
+      "contract_id": "synthetic-contract-0003",
       "title": "다른 문서",
       "contract_status": "complete",
       "contract_type": "link",

@@ -29,17 +29,6 @@ export function optionalText(value, label, options) {
   return requireText(value, label, options);
 }
 
-export function requireYmd(value, label) {
-  return requireText(value, label, { max: 8, pattern: /^\d{8}$/ });
-}
-
-export function optionalYmd(value, label) {
-  if (value === undefined || value === null || value === "") {
-    return undefined;
-  }
-  return requireYmd(value, label);
-}
-
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 
 export function requireId(value, label) {

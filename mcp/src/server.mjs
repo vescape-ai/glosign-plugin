@@ -4,7 +4,7 @@ import { TOOLS, handleTool } from "./tools.mjs";
 export function createMcpServer(deps) {
   const server = new McpServer({
     name: "glosign",
-    version: "0.1.0"
+    version: "0.1.1"
   });
   for (const tool of TOOLS) {
     server.registerTool(tool.name, {

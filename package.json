@@ -1,6 +1,6 @@
 {
   "name": "glosign-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Public Cursor/Agent plugin that wraps @glosign/sdk for Glosign e-contract lookup and template send.",
   "type": "module",

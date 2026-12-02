@@ -10,7 +10,7 @@ description: 글로싸인 서식 목록과 서식 상세를 검토할 때 사용
 ## 도구
 
 1. `list_templates`로 내 서식을 찾습니다. SDK `listTemplates()`, `GET /template/list`.
-2. 회사 서식은 `list_company_templates`로 찾습니다. SDK `listCompanyTemplates()`, `GET /template/list/company`.
+2. 회사 서식은 `list_company_templates`로 찾습니다. 기업 코드를 생략하면 `get_account`의 `company_code`를 씁니다. 기간을 생략하면 최근 1년이고, 서식이 없으면 빈 목록입니다. SDK `listCompanyTemplates()`, `GET /template/list/company`.
 3. 고른 `templateId`로 `get_template`을 호출합니다. SDK `getTemplate()`, `GET /template`.
 
 날짜, status, keyword, page 규칙은 계약 조회와 같습니다. `status`는 서식의 `state` 또는 `status`에 맞춥니다.
