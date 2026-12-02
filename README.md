@@ -19,7 +19,7 @@
 각 구성원은 본인 계정으로 키를 발급합니다.
 
 1. [글로싸인](https://www.glosign.com/) 기업 회원으로 가입합니다.
-2. [기업설정 > API 관리](https://admin.glosign.com/token/api)에서 REST API 액세스 토큰을 발급합니다.
+2. [https://admin.glosign.com/token/api](https://admin.glosign.com/token/api)로 바로 들어가 REST API 액세스 토큰을 발급합니다. 관리 화면 메뉴에는 이 페이지가 보이지 않으니 주소로 직접 들어가세요.
 3. 그 값을 본인의 플러그인 변수 `GLOSIGN_API_KEY`에만 넣습니다.
 
 다른 사람의 키로 실행하지 마세요. 이 저장소에는 키, 기본값, `.env` 파일이 없습니다. `mcp.json`은 `${GLOSIGN_API_KEY}`만 넘깁니다. 키가 없거나 치환되지 않은 자리표시자면 서버는 시작하지 않고, 모든 도구는 같은 오류를 반환합니다.
