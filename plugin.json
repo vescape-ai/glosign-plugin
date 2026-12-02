@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "glosign",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "글로싸인(비즈니스온)이 MIT 라이선스로 배포하는 @glosign/sdk@0.1.0-beta.8를 감싸, 각 사용자의 본인 API 키로 계정·회사·계약·서식을 조회하고 기존 서식으로 계약을 보냅니다. 발송은 미리보기 후 확인이 있을 때만 하며, 취소·삭제·수정·재알림은 하지 않습니다.",
   "author": {
     "name": "Vescape",

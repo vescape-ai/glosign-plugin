@@ -38,6 +38,7 @@
 | --- | --- | --- |
 | `get_account` | `getUser()` | `GET /user` |
 | `get_company` | `getCompany()` | `GET /user/company` |
+| `list_members` | `request()`, 이 경로 하나만 | `GET /company/person` |
 | `list_contracts` | `listContracts()` | `GET /contract/list` |
 | `get_contract` | `getContract()` | `GET /contract` |
 | `get_contract_sign_info` | `getContractSignInfo()` | `GET /contract/sign/info` |
@@ -46,13 +47,18 @@
 | `get_template` | `getTemplate()` | `GET /template` |
 | `send_from_template` | `sendTemplateContract()` | `POST /template/send` |
 
-목록의 날짜는 SDK CLI와 같이 `from`, `to`, `start_date`, `end_date`(`YYYYMMDD`)로 전달합니다. `status`, `keyword`, `page`는 SDK가 서버 페이지 파라미터를 제공하지 않아 이번 응답에서 적용합니다. 페이지 크기는 기본 20, 최대 50입니다.
+목록 조회 규칙(실제 API 응답으로 확인):
+
+- 날짜는 `from`, `to`(`YYYYMMDD`)로 전달합니다. 둘 다 필수라서 생략하면 종료일은 오늘(서울), 시작일은 종료일 1년 전으로 채웁니다. `YYYY-MM-DD`로 넣어도 변환합니다.
+- 결과가 없을 때 API는 404 `... list not found`를 돌려줍니다. 플러그인은 이것을 빈 목록으로 처리합니다.
+- `list_contracts`는 `clientid`를 생략하면 404만 돌려줘서, 기본으로 이 키 계정 본인(`get_account`의 `id`) 계약을 조회합니다. 다른 구성원 것은 `list_members`로 `clientId`를 찾아 넣거나 `allMembers: true`로 구성원 전체를 합쳐 봅니다. 보이는 범위는 키 계정의 글로싸인 권한을 따릅니다.
+- `list_company_templates`는 `companycode`가 필요해서, 생략하면 `get_account`의 `company_code`를 씁니다.
+- `status`(계약 목록은 서버 `state`로도 전달), `keyword`, `page`는 이번 응답 목록에 적용합니다. 페이지 크기는 기본 20, 최대 50입니다.
 
 `get_contract_sign_info`는 서명 완료 상태입니다. 아직 완료되지 않았으면 `waiting_for_signer`를 반환합니다. 감사 추적 전체는 아닙니다.
 
 ## SDK에 없어 v1에서 빼 둔 것
 
-- 구성원 목록
 - 계약 이력·감사 추적 전용 조회
 - 계약 취소, 삭제, 수정, 재발송(`resendContract`), 만료 연장(`extendContractExpire`)
 - 서식 업로드(`uploadTemplateDocument`)와 링크 계약(`createLinkContract`)
