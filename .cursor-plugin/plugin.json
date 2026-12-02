@@ -1,0 +1,27 @@
+{
+  "name": "glosign",
+  "displayName": "글로싸인 전자계약 (@glosign/sdk wrap)",
+  "version": "0.1.0",
+  "description": "글로싸인(비즈니스온)이 MIT 라이선스로 배포하는 @glosign/sdk@0.1.0-beta.8를 감싸, 각 사용자의 본인 API 키로 계정·회사·계약·서식을 조회하고 기존 서식으로 계약을 보냅니다. 발송은 미리보기 후 확인이 있을 때만 하며, 취소·삭제·수정·재알림은 하지 않습니다.",
+  "author": {
+    "name": "Vescape"
+  },
+  "homepage": "https://github.com/vescape-ai/glosign-plugin",
+  "repository": "https://github.com/vescape-ai/glosign-plugin",
+  "license": "MIT",
+  "keywords": ["glosign", "전자계약", "e-contract", "template"],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "GLOSIGN_API_KEY": {
+        "type": "string",
+        "title": "글로싸인 API 키 (본인 계정)",
+        "description": "본인 글로싸인 계정의 REST API 액세스 토큰. 비밀값입니다. 기본값은 없습니다. 글로싸인 기업설정 > API 관리에서 본인 계정으로 발급하세요. 다른 사람의 키로 실행하지 마세요. 이 키의 계정이 계약의 법적 발신자입니다.",
+        "minLength": 1
+      }
+    },
+    "required": ["GLOSIGN_API_KEY"]
+  }
+}

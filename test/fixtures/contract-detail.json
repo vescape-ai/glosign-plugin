@@ -1,0 +1,25 @@
+{
+  "contract": {
+    "contractId": "synthetic-contract-0001",
+    "title": "합성 근로계약",
+    "contract_status": "complete",
+    "contract_type": "remote",
+    "created_at": "2026-01-02T00:00:00Z",
+    "updated_at": "2026-01-03T00:00:00Z",
+    "completed_at": "2026-01-03T00:00:00Z",
+    "receiverList": [
+      {
+        "name": "김합성",
+        "email": "signer@example.com",
+        "contract_status": "complete"
+      }
+    ],
+    "signUrl": "https://sign.example.test/sign/synthetic?token=sekret-token",
+    "userToken": "synthetic-user-token",
+    "password": "synthetic-password",
+    "security": {
+      "password": "synthetic-nested-password"
+    },
+    "file": "JVBERi0xLjQKJcOkw7zDtsOfCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nL1BhZ2VzIDIgMCBSPj4KZW5kb2JqCg=="
+  }
+}

@@ -1,2 +1,75 @@
-# glosign-plugin
-글로싸인 전자계약 플러그인 (@glosign/sdk wrap)
+# 글로싸인 전자계약 (@glosign/sdk wrap)
+
+글로싸인(비즈니스온)이 MIT 라이선스로 배포하는 [`@glosign/sdk@0.1.0-beta.8`](https://www.npmjs.com/package/@glosign/sdk)를 감싼 공개 Cursor/Agent 플러그인입니다. 각 사용자의 본인 API 키로 계정, 회사, 계약, 서식을 조회하고, 기존 서식으로 계약을 보내기 전에 미리보기를 거친 뒤 확인이 있을 때만 발송합니다.
+
+원 패키지의 저작권과 라이선스 전문은 [NOTICE](NOTICE)에 있습니다. 이 저장소의 플러그인 코드는 [LICENSE](LICENSE)의 MIT를 따릅니다.
+
+## 설치
+
+1. Cursor 대시보드에서 **Plugins**로 이동합니다.
+2. 팀 마켓플레이스에서 GitHub URL로 이 저장소를 가져옵니다. `https://github.com/vescape-ai/glosign-plugin`
+3. 각 구성원이 **Plugins → Configure**에서 자신의 `GLOSIGN_API_KEY`를 입력합니다.
+
+플러그인 설치는 `npm install`을 실행하지 않아도 됩니다. `mcp/server.mjs`는 `@glosign/sdk`와 `@modelcontextprotocol/sdk`를 포함한 번들이며, `node mcp/server.mjs`로 바로 실행됩니다.
+
+## 본인 키
+
+글로싸인은 계정마다 API 키를 발급하고, 모든 행위를 그 키의 계정에 귀속합니다. 회사 공용 키는 없습니다. 보이는 계약과 서식은 그 계정의 글로싸인 권한을 따릅니다. 키 뒤에 있는 계정이 법적 발신자이자 행위자입니다.
+
+각 구성원은 본인 계정으로 키를 발급합니다.
+
+1. [글로싸인](https://www.glosign.com/) 기업 회원으로 가입합니다.
+2. [기업설정 > API 관리](https://admin.glosign.com/token/api)에서 REST API 액세스 토큰을 발급합니다.
+3. 그 값을 본인의 플러그인 변수 `GLOSIGN_API_KEY`에만 넣습니다.
+
+다른 사람의 키로 실행하지 마세요. 이 저장소에는 키, 기본값, `.env` 파일이 없습니다. `mcp.json`은 `${GLOSIGN_API_KEY}`만 넘깁니다. 키가 없거나 치환되지 않은 자리표시자면 서버는 시작하지 않고, 모든 도구는 같은 오류를 반환합니다.
+
+## 안전
+
+- v1은 조회와 기존 서식 발송만 합니다. 취소, 삭제, 수정, 재알림은 하지 않습니다.
+- `send_from_template`은 `confirm: true`일 때만 발송합니다. 그 전에는 서식 이름, 서명 순서, 이름, 이메일, 기한을 보여주는 미리보기만 반환합니다.
+- 채팅에서 사람이 그 미리보기를 명시적으로 승인한 뒤에만 `confirm: true`를 사용합니다.
+- 서명 URL, 토큰, 비밀번호, security 값, 파일 바이트는 결과에서 제거합니다. 결과에 들어 있는 http(s) 주소도 서명 링크일 수 있어 제거합니다. 파일 다운로드 도구는 없습니다.
+- 테스트와 예시는 합성 데이터만 사용합니다. 실제 계약, 실제 키, 실제 로그를 커밋하지 마세요.
+
+## 도구
+
+| 도구 | SDK | HTTP |
+| --- | --- | --- |
+| `get_account` | `getUser()` | `GET /user` |
+| `get_company` | `getCompany()` | `GET /user/company` |
+| `list_contracts` | `listContracts()` | `GET /contract/list` |
+| `get_contract` | `getContract()` | `GET /contract` |
+| `get_contract_sign_info` | `getContractSignInfo()` | `GET /contract/sign/info` |
+| `list_templates` | `listTemplates()` | `GET /template/list` |
+| `list_company_templates` | `listCompanyTemplates()` | `GET /template/list/company` |
+| `get_template` | `getTemplate()` | `GET /template` |
+| `send_from_template` | `sendTemplateContract()` | `POST /template/send` |
+
+목록의 날짜는 SDK CLI와 같이 `from`, `to`, `start_date`, `end_date`(`YYYYMMDD`)로 전달합니다. `status`, `keyword`, `page`는 SDK가 서버 페이지 파라미터를 제공하지 않아 이번 응답에서 적용합니다. 페이지 크기는 기본 20, 최대 50입니다.
+
+`get_contract_sign_info`는 서명 완료 상태입니다. 아직 완료되지 않았으면 `waiting_for_signer`를 반환합니다. 감사 추적 전체는 아닙니다.
+
+## SDK에 없어 v1에서 빼 둔 것
+
+- 구성원 목록
+- 계약 이력·감사 추적 전용 조회
+- 계약 취소, 삭제, 수정, 재발송(`resendContract`), 만료 연장(`extendContractExpire`)
+- 서식 업로드(`uploadTemplateDocument`)와 링크 계약(`createLinkContract`)
+- 완료 문서 다운로드(`downloadContractCopy`)와 미리보기 바이너리(`getContractPreview`)
+- 임의 경로를 호출하는 `request()`
+- 서식 필드 값 바인딩(`coord`). v1 `SignRequest`에는 수신자, 순서, 이름, 이메일, 기한, 메시지만 있습니다.
+
+## 개발
+
+```bash
+npm ci
+npm run build
+npm test
+npm run validate
+npm run handshake
+```
+
+`npm test`는 모킹한 클라이언트만 사용합니다. `npm run validate`는 [plugin schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)와 [mcp schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)로 `plugin.json`과 `mcp.json`을 검사합니다. `npm run handshake`는 합성 키로 stdio 서버를 띄워 `initialize`와 `tools/list`를 확인합니다. 실제 글로싸인 API는 호출하지 않습니다.
+
+소스를 고친 뒤에는 `npm run build`로 `mcp/server.mjs`를 다시 만들고 그 파일을 커밋합니다.
