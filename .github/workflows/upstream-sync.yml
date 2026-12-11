@@ -77,7 +77,8 @@ jobs:
             git status --porcelain | head -n 40
             echo '```'
             if [ -n "$NOTES_REPO" ]; then
-              notes=$(gh api "repos/$NOTES_REPO/releases/tags/v$latest" --jq .body 2>/dev/null | head -c 3000 || true)
+              notes=$(gh api "repos/$NOTES_REPO/releases/tags/v$latest" --jq .body 2>/dev/null) || notes=""
+              notes=${notes:0:3000}
               if [ -n "$notes" ]; then
                 echo
                 echo "<details><summary>원본 릴리스 노트 ($NOTES_REPO v$latest)</summary>"
