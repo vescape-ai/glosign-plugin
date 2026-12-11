@@ -3,6 +3,7 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch: # upstream-sync가 자동 PR 브랜치에서 실행한다
 
 jobs:
   test:
