@@ -15,7 +15,7 @@
     "handshake": "node scripts/mcp-handshake.mjs"
   },
   "dependencies": {
-    "@glosign/sdk": "0.1.0-beta.7",
+    "@glosign/sdk": "0.1.0-beta.8",
     "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7"
   },
