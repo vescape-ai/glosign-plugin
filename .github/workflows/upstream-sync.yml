@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SYNC_BRANCH: upstream-sync/auto
+  SYNC_BRANCH: proof/ci-dispatch-auto
   CI_WORKFLOW: ci.yml
   PLUGIN: glosign-plugin
   UPSTREAM_PKG: "@glosign/sdk"
@@ -99,7 +99,7 @@ jobs:
 
       - name: 검증 (가짜 키·목 데이터만 사용)
         id: verify
-        if: steps.sync.outputs.changed == 'true' || inputs.force
+        if: true || inputs.force
         run: |
           set -uo pipefail
           out="$RUNNER_TEMP/verify.md"; fail=0
@@ -122,8 +122,13 @@ jobs:
           echo "status=$([ "$fail" = 0 ] && echo pass || echo fail)" >> "$GITHUB_OUTPUT"
           cat "$out" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: 증명용 가짜 변경
+        run: |
+          date -u > PROOF-DELETE-ME.txt
+          touch "$RUNNER_TEMP/changes.md"
+
       - name: PR 본문 만들기
-        if: steps.sync.outputs.changed == 'true'
+        if: true
         run: |
           {
             echo "원본 npm 패키지의 새 버전이 나와 자동으로 만든 **초안 PR**입니다. 자동 병합하지 않습니다."
@@ -146,15 +151,15 @@ jobs:
 
       - name: 초안 PR 열기·갱신
         id: cpr
-        if: steps.sync.outputs.changed == 'true'
+        if: true
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ github.token }}
           branch: ${{ env.SYNC_BRANCH }}
           delete-branch: true
           draft: true
-          commit-message: ${{ steps.sync.outputs.title }}
-          title: ${{ steps.sync.outputs.title }}
+          commit-message: "proof - CI dispatch test (delete me)"
+          title: "proof - CI dispatch test (delete me)"
           body-path: ${{ runner.temp }}/pr-body.md
 
       - name: PR 브랜치에서 기존 CI 실행
