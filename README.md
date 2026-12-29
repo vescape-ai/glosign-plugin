@@ -12,6 +12,29 @@
 
 플러그인 설치는 `npm install`을 실행하지 않아도 됩니다. `mcp/server.mjs`는 `@glosign/sdk`와 `@modelcontextprotocol/sdk`를 포함한 번들이며, `node mcp/server.mjs`로 바로 실행됩니다.
 
+### Claude Code
+
+```text
+/plugin marketplace add vescape-ai/glosign-plugin
+/plugin install glosign@glosign-plugin
+```
+
+```bash
+claude plugin marketplace add vescape-ai/glosign-plugin
+claude plugin install glosign@glosign-plugin
+```
+
+플러그인을 활성화하면 Claude Code가 본인 계정의 `GLOSIGN_API_KEY` 입력을 요청하며, 값은 `sensitive: true`로 자격 증명 저장소(키체인)에 저장됩니다.
+
+### Codex CLI
+
+```bash
+codex plugin marketplace add vescape-ai/glosign-plugin
+codex plugin add glosign@glosign-plugin
+```
+
+Codex CLI 안에서 `/plugins`로 설치할 수도 있으며, 설치 후 새 세션을 시작합니다. Codex를 띄우는 셸에서 `export GLOSIGN_API_KEY=본인키`를 설정해 두면 번들 MCP 서버가 그 환경 변수를 읽어 자동으로 동작합니다.
+
 ## 본인 키
 
 글로싸인은 계정마다 API 키를 발급하고, 모든 행위를 그 키의 계정에 귀속합니다. 회사 공용 키는 없습니다. 보이는 계약과 서식은 그 계정의 글로싸인 권한을 따릅니다. 키 뒤에 있는 계정이 법적 발신자이자 행위자입니다.

@@ -4,7 +4,7 @@
     "glosign": {
       "type": "stdio",
       "command": "node",
-      "args": ["${CURSOR_PLUGIN_ROOT}/mcp/server.mjs"],
+      "args": ["${PLUGIN_ROOT}/mcp/server.mjs"],
       "env": {
         "GLOSIGN_API_KEY": "${GLOSIGN_API_KEY}"
       }

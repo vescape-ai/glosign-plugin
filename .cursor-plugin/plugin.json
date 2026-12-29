@@ -11,7 +11,7 @@
   "license": "MIT",
   "keywords": ["glosign", "전자계약", "e-contract", "template"],
   "skills": "./skills/",
-  "mcpServers": "./mcp.json",
+  "mcpServers": "./mcp.cursor.json",
   "variables": {
     "type": "object",
     "properties": {
