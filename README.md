@@ -33,16 +33,7 @@ codex plugin marketplace add vescape-ai/glosign-plugin
 codex plugin add glosign@glosign-plugin
 ```
 
-Codex CLI 안에서 `/plugins`로 설치할 수도 있으며, 설치 후 새 세션을 시작합니다.
-
-> **Codex CLI 제한 사항:** 루트 `mcp.json`의 `${CURSOR_PLUGIN_ROOT}`와 `${GLOSIGN_API_KEY}`가 Codex에서 치환되지 않아, 플러그인 설치만으로는 스킬만 로드되고 번들 MCP 서버는 동작하지 않습니다. MCP 도구까지 쓰려면 저장소를 로컬에 받고 본인 셸에 `GLOSIGN_API_KEY`를 설정한 뒤 `~/.codex/config.toml`에 별도 이름으로 등록하세요.
->
-> ```toml
-> [mcp_servers.glosign-local]
-> command = "node"
-> args = ["/절대/경로/glosign-plugin/mcp/server.mjs"]
-> env_vars = ["GLOSIGN_API_KEY"]
-> ```
+Codex CLI 안에서 `/plugins`로 설치할 수도 있으며, 설치 후 새 세션을 시작합니다. Codex를 띄우는 셸에서 `export GLOSIGN_API_KEY=본인키`를 설정해 두면 번들 MCP 서버가 그 환경 변수를 읽어 자동으로 동작합니다.
 
 ## 본인 키
 

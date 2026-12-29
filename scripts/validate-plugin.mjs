@@ -21,7 +21,9 @@ function readJson(path) {
 export async function validateManifests() {
   const plugin = readJson("plugin.json");
   const mcp = readJson("mcp.json");
+  const mcpCursor = readJson("mcp.cursor.json");
   const cursor = readJson(".cursor-plugin/plugin.json");
+  const codex = readJson(".codex-plugin/plugin.json");
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const pluginSchema = await loadSchema(PLUGIN_SCHEMA_URL);
   const mcpSchema = await loadSchema(MCP_SCHEMA_URL);
@@ -34,6 +36,9 @@ export async function validateManifests() {
   if (!validateMcp(mcp)) {
     errors.push(`mcp.json: ${ajv.errorsText(validateMcp.errors)}`);
   }
+  if (!validateMcp(mcpCursor)) {
+    errors.push(`mcp.cursor.json: ${ajv.errorsText(validateMcp.errors)}`);
+  }
   if (Object.hasOwn(plugin, "displayName")) {
     errors.push("plugin.json must not put displayName at the root");
   }
@@ -44,7 +49,13 @@ export async function validateManifests() {
   if (cursor.displayName !== displayName) {
     errors.push("cursor manifest displayName drifted from the agent extension");
   }
-  for (const text of [plugin.description, cursor.description]) {
+  if (cursor.mcpServers !== "./mcp.cursor.json") {
+    errors.push('.cursor-plugin/plugin.json mcpServers must point to "./mcp.cursor.json"');
+  }
+  if (codex.name !== plugin.name || codex.version !== plugin.version) {
+    errors.push(".codex-plugin/plugin.json name/version drifted from plugin.json");
+  }
+  for (const text of [plugin.description, cursor.description, codex.description]) {
     for (const word of ["@glosign/sdk", "글로싸인", "비즈니스온", "MIT"]) {
       if (!text.includes(word)) {
         errors.push(`description missing ${word}`);
@@ -63,17 +74,41 @@ export async function validateManifests() {
   }
   const server = mcp.mcpServers?.glosign;
   if (server?.type !== "stdio" || server.command !== "node") {
-    errors.push("mcp server must be stdio node");
+    errors.push("mcp.json server must be stdio node");
   }
-  if (JSON.stringify(server?.args) !== JSON.stringify(["${CURSOR_PLUGIN_ROOT}/mcp/server.mjs"])) {
-    errors.push("mcp args must use CURSOR_PLUGIN_ROOT");
+  if (JSON.stringify(server?.args) !== JSON.stringify(["${PLUGIN_ROOT}/mcp/server.mjs"])) {
+    errors.push("mcp.json args must use PLUGIN_ROOT");
   }
   const mcpText = JSON.stringify(mcp);
-  if (mcpText.includes("${PLUGIN_ROOT}") || mcpText.includes("${PLUGIN_DATA}")) {
-    errors.push("mcp.json must not use PLUGIN_ROOT or PLUGIN_DATA");
+  if (mcpText.includes("${CURSOR_PLUGIN_ROOT}") || mcpText.includes("${PLUGIN_DATA}")) {
+    errors.push("mcp.json must not use CURSOR_PLUGIN_ROOT or PLUGIN_DATA");
   }
   if (server?.env?.GLOSIGN_API_KEY !== "${GLOSIGN_API_KEY}") {
-    errors.push("mcp env must pass only ${GLOSIGN_API_KEY}");
+    errors.push("mcp.json env must pass only ${GLOSIGN_API_KEY}");
+  }
+  const cursorServer = mcpCursor.mcpServers?.glosign;
+  if (cursorServer?.type !== "stdio" || cursorServer.command !== "node") {
+    errors.push("mcp.cursor.json server must be stdio node");
+  }
+  if (JSON.stringify(cursorServer?.args) !== JSON.stringify(["${CURSOR_PLUGIN_ROOT}/mcp/server.mjs"])) {
+    errors.push("mcp.cursor.json args must use CURSOR_PLUGIN_ROOT");
+  }
+  const mcpCursorText = JSON.stringify(mcpCursor);
+  if (mcpCursorText.includes("${PLUGIN_ROOT}") || mcpCursorText.includes("${PLUGIN_DATA}")) {
+    errors.push("mcp.cursor.json must not use PLUGIN_ROOT or PLUGIN_DATA");
+  }
+  if (cursorServer?.env?.GLOSIGN_API_KEY !== "${GLOSIGN_API_KEY}") {
+    errors.push("mcp.cursor.json env must pass only ${GLOSIGN_API_KEY}");
+  }
+  const codexServer = codex.mcpServers?.glosign;
+  if (codexServer?.command !== "node") {
+    errors.push(".codex-plugin/plugin.json server command must be node");
+  }
+  if (JSON.stringify(codexServer?.args) !== JSON.stringify(["${PLUGIN_ROOT}/mcp/server.mjs"])) {
+    errors.push(".codex-plugin/plugin.json args must use PLUGIN_ROOT");
+  }
+  if (JSON.stringify(codexServer?.env_vars) !== JSON.stringify(["GLOSIGN_API_KEY"])) {
+    errors.push('.codex-plugin/plugin.json env_vars must be ["GLOSIGN_API_KEY"]');
   }
   return errors;
 }
